@@ -71,6 +71,8 @@ export interface Product {
   brand: string | null;
   price: number | null;
   original_price: number | null;
+  /** True when `price` is a Prime-member-only price; everyone else pays the NEW buying option. */
+  price_is_prime_only: boolean;
   original_price_type: string | null;
   currency: string;
   images: string[];
@@ -116,7 +118,7 @@ export interface Product {
   buybox: { seller_id: string | null; seller_name: string | null; ships_from: string | null; is_sold_by_amazon: boolean | null; is_fulfilled_by_amazon: boolean | null; return_policy: string | null; seller_ratings_count: number | null } | null;
   unit_price: UnitPrice | null;
   savings_percent: number | null;
-  buying_options: { type: 'NEW' | 'USED' | 'RENEWED'; price: number | null; condition_note: string | null }[];
+  buying_options: { type: 'NEW' | 'USED' | 'RENEWED' | 'PRIME'; price: number | null; condition_note: string | null }[];
   subscribe_save_price: number | null;
   points: Points | null;
   tax_included: boolean | null;
