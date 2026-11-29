@@ -14,15 +14,15 @@ async function connect(fake: any) {
 }
 const METHODS = ['search', 'productDetails', 'productReviews', 'bestSellers', 'sellerProducts', 'productLookup', 'productOffers',
   'deals', 'sellerProfile', 'categories', 'searchAutocomplete', 'productsByCategory', 'sellerReviews', 'influencerProfile',
-  'influencerPosts', 'influencerPostProducts', 'promoCodeDetails'];
+  'influencerPosts', 'influencerPostProducts', 'promoCodeDetails', 'searchCategories'];
 const fake = (): any => Object.fromEntries(METHODS.map(m => [m, vi.fn()]));
 
 describe('mcp server', () => {
-  it('lists the 17 tools', async () => {
+  it('lists the 18 tools', async () => {
     const c = await connect(fake());
     expect((await c.listTools()).tools.map(t => t.name).sort()).toEqual([
       'get_best_sellers', 'get_categories', 'get_category_products', 'get_deals', 'get_influencer_list_products', 'get_influencer_posts', 'get_influencer_profile',
-      'get_offers', 'get_product', 'get_promotion', 'get_reviews', 'get_seller_products', 'get_seller_profile', 'get_seller_reviews',
+      'get_offers', 'get_product', 'get_promotion', 'get_reviews', 'get_search_categories', 'get_seller_products', 'get_seller_profile', 'get_seller_reviews',
       'lookup_product', 'search_autocomplete', 'search_products',
     ]);
   });
@@ -38,6 +38,9 @@ describe('mcp server', () => {
   });
   it.each([
     ['get_offers', 'productOffers', { asin: 'B088NRLMPV', page: 2 }],
+    ['get_offers', 'productOffers', { asin: 'B088NRLMPV', limit: 3, delivery_zipcode: '99501' }],
+    ['get_product', 'productDetails', { asin: 'B088NRLMPV', include_offers: true, language: 'es_US', delivery_zipcode: '99501' }],
+    ['get_search_categories', 'searchCategories', { country: 'DE' }],
     ['lookup_product', 'productLookup', { identifier: '0885909950805' }],
     ['get_seller_profile', 'sellerProfile', { seller_id: 'A2L77EE7U53NWQ' }],
     ['get_categories', 'categories', {}],

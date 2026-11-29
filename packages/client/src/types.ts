@@ -61,7 +61,7 @@ export interface SearchPage {
   refinements: Refinement[];
   sort_options: string[];
 }
-export interface SearchData extends SearchPage { query: string; page: number; has_next_page: boolean; results: SearchResult[] }
+export interface SearchData extends SearchPage { query: string; page: number; has_next_page: boolean; results: SearchResult[]; delivery_location?: string | null }
 
 export interface ComparisonItem { title: string; asin: string | null; rating: number | null; total_ratings: number | null; price: number | null; attributes: Record<string, string> }
 export interface RelatedItem { asin: string; title: string | null; price: number | null }
@@ -73,6 +73,8 @@ export interface Product {
   brand: string | null;
   price: number | null;
   original_price: number | null;
+  /** True when `price` is a Prime-member-only price; everyone else pays the NEW buying option. */
+  price_is_prime_only: boolean;
   original_price_type: string | null;
   currency: string;
   images: string[];
@@ -119,7 +121,7 @@ export interface Product {
   buybox: { seller_id: string | null; seller_name: string | null; ships_from: string | null; is_sold_by_amazon: boolean | null; is_fulfilled_by_amazon: boolean | null; return_policy: string | null; seller_ratings_count: number | null } | null;
   unit_price: UnitPrice | null;
   savings_percent: number | null;
-  buying_options: { type: 'NEW' | 'USED' | 'RENEWED'; price: number | null; condition_note: string | null }[];
+  buying_options: { type: 'NEW' | 'USED' | 'RENEWED' | 'PRIME'; price: number | null; condition_note: string | null }[];
   subscribe_save_price: number | null;
   points: Points | null;
   tax_included: boolean | null;
@@ -160,7 +162,20 @@ export interface Product {
   bundles: { title: string; price: number | null; savings_percent: number | null }[];
   newer_model: RelatedItem | null;
   brand_snapshot: { positive_percent: number | null; text: string } | null;
+  sponsored_products: RelatedItem[];
+  // reviews
+  review_summary: string | null;
+  review_aspects: { name: string; sentiment: 'positive' | 'negative' | 'mixed' | null; mentions: number | null }[];
+  /** The delivery address Amazon applied; present when `delivery_zipcode` is passed. */
+  delivery_location?: string | null;
+  /** Present when `include_offers` is passed: the first page of offers, or the error that stopped it. */
+  offers?: OffersData | { error: ErrorBody };
 }
+
+export interface ErrorBody { code: string; message: string }
+/** A product, or the error for an ASIN that could not be fetched. */
+export type ProductBatchItem = Product | { asin: string; error: ErrorBody };
+export interface ProductBatch { results: ProductBatchItem[] }
 
 export interface Review {
   review_id: string;
@@ -243,9 +258,12 @@ export interface Offer {
   is_fulfilled_by_amazon: boolean;
   is_prime: boolean | null;
   delivery: string | null;
+  delivery_time: string | null;
+  delivery_price: string | null;
+  seller_url: string | null;
 }
 /** `total_offers` counts offers besides the featured one; `total_offers_with_featured` includes it. Both null after page 1. */
-export interface OffersData { asin: string; page: number; total_offers: number | null; total_offers_with_featured: number | null; offers: Offer[] }
+export interface OffersData { asin: string; page: number; total_offers: number | null; total_offers_with_featured: number | null; offers: Offer[]; delivery_zipcode?: string }
 
 export interface Deal {
   deal_id: string | null;
@@ -260,6 +278,7 @@ export interface Deal {
   percent_claimed: number | null;
   ends_at: string | null;
   url: string;
+  coupon: { price: number | null; text: string | null; promo_id: string | null } | null;
 }
 export interface DealRefinement { id: 'departments' | 'brands' | string; name: string; options: { name: string; value: string }[] }
 export interface DealsData { page: number; refinements: DealRefinement[]; deals: Deal[] }
@@ -281,6 +300,8 @@ export interface SellerProfile {
 
 export interface Category { name: string; node_id: string | null; path: string; url: string }
 export interface CategoriesData { parent: string | null; categories: Category[] }
+/** `alias` is the value `search` takes as `category`. */
+export interface SearchCategoriesData { search_categories: { name: string; alias: string }[] }
 
 export interface AutocompleteData { query: string; suggestions: string[] }
 

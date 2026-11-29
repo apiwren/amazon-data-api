@@ -17,6 +17,34 @@ describe('AmazonData', () => {
     expect(init.headers).toEqual({ 'X-RapidAPI-Key': 'k', 'X-RapidAPI-Host': HOST });
   });
 
+  it('productDetailsBatch joins ASINs and returns the results list', async () => {
+    const body = { data: { results: [{ asin: 'A' }, { asin: 'B', error: { code: 'not_found', message: 'x' } }] }, meta: { country: 'US', cached: false, fetched_at: 'x' } };
+    const f = reply(200, JSON.stringify(body));
+    const c = new AmazonData({ apiKey: 'k', fetch: f as any });
+    expect(await c.productDetailsBatch({ asins: ['A', 'B'], include_offers: true })).toEqual(body);
+    expect((f.mock.calls[0] as any)[0]).toBe(`https://${HOST}/product-details?include_offers=true&asin=A%2CB`);
+  });
+
+  it('productDetailsBatch wraps the plain product a single ASIN returns', async () => {
+    const meta = { country: 'US', cached: false, fetched_at: 'x' };
+    const c = new AmazonData({ apiKey: 'k', fetch: reply(200, JSON.stringify({ data: { asin: 'A' }, meta })) as any });
+    expect(await c.productDetailsBatch({ asins: ['A'] })).toEqual({ data: { results: [{ asin: 'A' }] }, meta });
+  });
+
+  it('productDetailsBatch refuses an empty list or more than 10 ASINs without calling the API', async () => {
+    const f = reply(200, '{}');
+    const c = new AmazonData({ apiKey: 'k', fetch: f as any });
+    await expect(c.productDetailsBatch({ asins: [] })).rejects.toThrow(TypeError);
+    await expect(c.productDetailsBatch({ asins: Array(11).fill('A') })).rejects.toThrow(TypeError);
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it('searchCategories asks for the search list', async () => {
+    const f = reply(200, '{}');
+    await new AmazonData({ apiKey: 'k', fetch: f as any }).searchCategories({ country: 'DE' });
+    expect((f.mock.calls[0] as any)[0]).toBe(`https://${HOST}/categories?country=DE&type=search`);
+  });
+
   it('search omits undefined params', async () => {
     const f = reply(200, '{}');
     await new AmazonData({ apiKey: 'k', fetch: f as any }).search({ query: 'usb c', sort: 'price_asc', country: undefined });

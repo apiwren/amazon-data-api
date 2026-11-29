@@ -10,6 +10,8 @@ const sellerId = z.string().regex(/^[A-Za-z0-9]{10,16}$/).describe('Amazon selle
 const brand = z.string().max(320).optional().describe('Only these brands, by name, comma-separated (e.g. Anker,Belkin).');
 const filters = z.string().max(1100).optional().describe('Comma-separated values from a previous response\'s refinements (Prime, 4 stars and up, condition, deal type). They differ by marketplace.');
 const asin = z.string().regex(/^[A-Za-z0-9]{10}$/).describe('10-character Amazon product ID (ASIN).');
+const language = z.string().regex(/^[a-z]{2}_[A-Z]{2}$/).optional().describe('Page language the marketplace offers, e.g. es_US or en_GB on DE. Default: the marketplace language.');
+const deliveryZipcode = z.string().min(3).max(12).optional().describe('Postal code in the marketplace to price and date delivery for, e.g. 99501.');
 
 async function run(fn: () => Promise<{ data: unknown }>) {
   try {
@@ -21,7 +23,7 @@ async function run(fn: () => Promise<{ data: unknown }>) {
 }
 
 export function createServer(client: AmazonData): McpServer {
-  const server = new McpServer({ name: 'amazon-data-api-mcp', version: '0.6.1' });
+  const server = new McpServer({ name: 'amazon-data-api-mcp', version: '0.7.0' });
   server.registerTool('search_products', {
     description: 'Search products. Each result has price, list price, savings_percent (Amazon\'s badge, or computed from price and list price), rating, sponsored and badge flags, and is_prime: true for a Prime badge or, on amazon.com, the "Join Prime to get FREE delivery" line; false on amazon.com when the delivery line lacks it; null when unknown.',
     inputSchema: {
@@ -35,11 +37,17 @@ export function createServer(client: AmazonData): McpServer {
       brand,
       seller_id: sellerId.optional().describe('Only products sold by this third-party seller.'),
       filters,
+      language,
+      delivery_zipcode: deliveryZipcode,
     },
   }, (p) => run(() => client.search(p)));
   server.registerTool('get_product', {
     description: 'Product details by ASIN: price, images, rating, availability, details table, best_sellers_rank ([] only for Amazon\'s own devices), is_prime, and deal { badge, ends_in, ends_at } where ends_at is the deal\'s end time (ISO 8601 UTC) from Amazon\'s countdown, or null.',
-    inputSchema: { asin, country },
+    inputSchema: {
+      asin, country, language,
+      delivery_zipcode: deliveryZipcode,
+      include_offers: z.boolean().optional().describe('true to also return the first page of seller offers (costs a second request).'),
+    },
   }, (p) => run(() => client.productDetails(p)));
   server.registerTool('get_reviews', {
     description: 'Ratings and review highlights',
@@ -52,6 +60,7 @@ export function createServer(client: AmazonData): McpServer {
       type: z.enum(['bestsellers','new-releases','movers-and-shakers','most-wished-for','gift-ideas']).optional(),
       country,
       page: z.union([z.literal(1), z.literal(2)]).optional().describe('1 = ranks 1 to 50, 2 = ranks 51 to 100.'),
+      language,
     },
   }, (p) => run(() => client.bestSellers(p)));
   server.registerTool('get_seller_products', {
@@ -71,6 +80,8 @@ export function createServer(client: AmazonData): McpServer {
       asin, country, page,
       condition: z.string().optional().describe('Comma-separated: new, used, used_like_new, used_very_good, used_good, used_acceptable.'),
       prime: z.boolean().optional().describe('true for Prime-eligible offers only.'),
+      limit: z.number().int().min(1).max(10).optional().describe('Return only the first n offers.'),
+      delivery_zipcode: deliveryZipcode,
     },
   }, (p) => run(() => client.productOffers(p)));
   server.registerTool('get_deals', {
@@ -129,6 +140,10 @@ export function createServer(client: AmazonData): McpServer {
       country,
     },
   }, (p) => run(() => client.categories(p)));
+  server.registerTool('get_search_categories', {
+    description: "The departments in Amazon's search box; pass an alias to search_products as category",
+    inputSchema: { country },
+  }, (p) => run(() => client.searchCategories(p)));
   server.registerTool('search_autocomplete', {
     description: "Amazon's search-box suggestions for a partial query",
     inputSchema: { query: z.string().min(1).max(100), country },
@@ -142,6 +157,7 @@ export function createServer(client: AmazonData): McpServer {
       sort,
       brand,
       filters,
+      language,
     },
   }, (p) => run(() => client.productsByCategory(p)));
   return server;

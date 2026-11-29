@@ -45,18 +45,20 @@ The full response also has `description`, a `product_details` table and `deal` (
 
 | Endpoint | Client method | MCP tool | Returns |
 |---|---|---|---|
-| `GET /search` | `search` | `search_products` | keyword search with page, sort, price range and category; each result has `is_prime` and `savings_percent` |
-| `GET /product-details` | `productDetails` | `get_product` | one product by ASIN: title, price, images, rating, availability, details table, Best Sellers Rank, deal with its end time |
+| `GET /search` | `search` | `search_products` | keyword search with page, sort, price range, category, language and delivery ZIP code; each result has `is_prime` and `savings_percent` |
+| `GET /product-details` | `productDetails` | `get_product` | one product by ASIN: title, price, images, rating, availability, details table, Best Sellers Rank, deal with its end time, review summary, Prime-only price flag; optional offers, language and delivery ZIP code |
+| `GET /product-details` (several ASINs) | `productDetailsBatch` | (none) | up to 10 products in one call, billed per product |
 | `GET /product-reviews` | `productReviews` | `get_reviews` | rating, star breakdown, Amazon's "Customers say" summary, topic tags |
 | `GET /best-sellers` | `bestSellers` | `get_best_sellers` | Best Sellers, New Releases, Movers & Shakers, Most Wished For, Gift Ideas; ranks 1 to 100, 50 per page, each with title, price and rating |
 | `GET /products-by-category` | `productsByCategory` | `get_category_products` | products in a category, no keyword needed |
 | `GET /product-lookup` | `productLookup` | `lookup_product` | find the product for a UPC, EAN, ISBN or GTIN barcode |
-| `GET /product-offers` | `productOffers` | `get_offers` | every seller's offer: price, condition, seller rating, FBA, Prime, delivery; offer count with and without the featured offer |
+| `GET /product-offers` | `productOffers` | `get_offers` | every seller's offer: price, condition, seller rating, FBA, Prime, delivery date and price; offer count with and without the featured offer |
 | `GET /seller-products` | `sellerProducts` | `get_seller_products` | a third-party seller's storefront |
 | `GET /seller-profile` | `sellerProfile` | `get_seller_profile` | seller business name and address, rating, feedback counts, star breakdown |
 | `GET /seller-reviews` | `sellerReviews` | `get_seller_reviews` | a seller's buyer feedback, newest first, paged with a cursor |
 | `GET /deals` | `deals` | `get_deals` | today's deals: deal price, list price, savings, % claimed, end time |
 | `GET /categories` | `categories` | `get_categories` | the category tree, one level at a time |
+| `GET /categories?type=search` | `searchCategories` | `get_search_categories` | the departments of Amazon's search box, for `search`'s `category` |
 | `GET /search-autocomplete` | `searchAutocomplete` | `search_autocomplete` | Amazon's search-box suggestions |
 | `GET /promo-code-details` | `promoCodeDetails` | `get_promotion` | a promotion by ID: title, schedule, how to claim, seller |
 | `GET /influencer-profile` | `influencerProfile` | `get_influencer_profile` | an influencer storefront: name, bio, social links, trending products |
@@ -107,7 +109,7 @@ try {
 
 ## Quickstart: MCP server
 
-Gives Claude and other MCP clients seventeen tools: `search_products`, `get_product`, `get_reviews`, `get_best_sellers`, `get_category_products`, `lookup_product`, `get_offers`, `get_seller_products`, `get_seller_profile`, `get_deals`, `get_categories`, `search_autocomplete`, `get_seller_reviews`, `get_promotion`, `get_influencer_profile`, `get_influencer_posts`, `get_influencer_list_products`.
+Gives Claude and other MCP clients eighteen tools: `search_products`, `get_product`, `get_reviews`, `get_best_sellers`, `get_category_products`, `lookup_product`, `get_offers`, `get_seller_products`, `get_seller_profile`, `get_deals`, `get_categories`, `get_search_categories`, `search_autocomplete`, `get_seller_reviews`, `get_promotion`, `get_influencer_profile`, `get_influencer_posts`, `get_influencer_list_products`.
 
 Claude Desktop (`claude_desktop_config.json`):
 
