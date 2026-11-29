@@ -4,7 +4,7 @@ Amazon product data for 23 marketplaces, without the PA-API 5 shutdown and witho
 
 > Earning Amazon Associates commissions? Check your Associates agreement before using any non-Amazon data source.
 
-**[Try it free on RapidAPI](https://rapidapi.com/terrelllouis056/api/amazon-data-api-search-product-reviews-best-sellers)** (free plan: 100 requests a month)
+**[Try it free on RapidAPI](https://rapidapi.com/apiwren-apiwren-default/api/amazon-data-api-search-product-reviews-best-sellers)** (free plan: 100 requests a month)
 
 Every endpoint, with parameters and a recorded response: [apiwren.com/amazon-product-api](https://apiwren.com/amazon-product-api). Is PA-API gone for you? See [Amazon PA-API alternatives after PA-API 5](https://apiwren.com/guides/amazon-pa-api-alternative).
 
@@ -39,20 +39,20 @@ Every endpoint, with parameters and a recorded response: [apiwren.com/amazon-pro
 }
 ```
 
-The full response also has `description` and a `product_details` table. Fields Amazon does not show for a product are `null` (or `[]`).
+The full response also has `description`, a `product_details` table and `deal` (`{ badge, ends_in, ends_at }` when the product is on a deal, `ends_at` in ISO 8601 UTC). Fields Amazon does not show for a product are `null` (or `[]`); `best_sellers_rank` is `[]` only for Amazon's own devices (Echo, Fire TV, Kindle), whose pages show no rank.
 
 ## Endpoints
 
 | Endpoint | Client method | MCP tool | Returns |
 |---|---|---|---|
-| `GET /search` | `search` | `search_products` | keyword search with page, sort, price range, category, language and delivery ZIP code |
-| `GET /product-details` | `productDetails` | `get_product` | one product by ASIN: title, price, images, rating, availability, details table, rank, review summary; optional offers, language and delivery ZIP code |
+| `GET /search` | `search` | `search_products` | keyword search with page, sort, price range, category, language and delivery ZIP code; each result has `is_prime` and `savings_percent` |
+| `GET /product-details` | `productDetails` | `get_product` | one product by ASIN: title, price, images, rating, availability, details table, Best Sellers Rank, deal with its end time, review summary, Prime-only price flag; optional offers, language and delivery ZIP code |
 | `GET /product-details` (several ASINs) | `productDetailsBatch` | (none) | up to 10 products in one call, billed per product |
 | `GET /product-reviews` | `productReviews` | `get_reviews` | rating, star breakdown, Amazon's "Customers say" summary, topic tags |
-| `GET /best-sellers` | `bestSellers` | `get_best_sellers` | Best Sellers, New Releases, Movers & Shakers, Most Wished For, Gift Ideas; ranks 1 to 100 |
+| `GET /best-sellers` | `bestSellers` | `get_best_sellers` | Best Sellers, New Releases, Movers & Shakers, Most Wished For, Gift Ideas; ranks 1 to 100, 50 per page, each with title, price and rating |
 | `GET /products-by-category` | `productsByCategory` | `get_category_products` | products in a category, no keyword needed |
 | `GET /product-lookup` | `productLookup` | `lookup_product` | find the product for a UPC, EAN, ISBN or GTIN barcode |
-| `GET /product-offers` | `productOffers` | `get_offers` | every seller's offer: price, condition, seller rating, FBA, Prime, delivery date and price |
+| `GET /product-offers` | `productOffers` | `get_offers` | every seller's offer: price, condition, seller rating, FBA, Prime, delivery date and price; offer count with and without the featured offer |
 | `GET /seller-products` | `sellerProducts` | `get_seller_products` | a third-party seller's storefront |
 | `GET /seller-profile` | `sellerProfile` | `get_seller_profile` | seller business name and address, rating, feedback counts, star breakdown |
 | `GET /seller-reviews` | `sellerReviews` | `get_seller_reviews` | a seller's buyer feedback, newest first, paged with a cursor |
@@ -66,11 +66,11 @@ The full response also has `description` and a `product_details` table. Fields A
 | `GET /influencer-post-products` | `influencerPostProducts` | `get_influencer_list_products` | the products in an influencer's list post (US) |
 | `GET /scrape-url` | `scrapeUrl` | (none: multi-MB HTML) | the raw HTML of any page on the 23 Amazon marketplaces |
 
-A few endpoints are not available in every marketplace (for example `/search-autocomplete` in IN). The [RapidAPI docs](https://rapidapi.com/terrelllouis056/api/amazon-data-api-search-product-reviews-best-sellers) have the full endpoint × marketplace table; an unavailable pair returns `country_unavailable`.
+A few endpoints are not available in every marketplace (for example `/search-autocomplete` in IN). The [RapidAPI docs](https://rapidapi.com/apiwren-apiwren-default/api/amazon-data-api-search-product-reviews-best-sellers) have the full endpoint × marketplace table; an unavailable pair returns `country_unavailable`.
 
 ## Marketplaces
 
-Pass `country` as one of these codes (default `US`). Text comes back in the marketplace's language, prices in its currency.
+Pass `country` as one of these codes (default `US`). Prices come back in the marketplace's currency. Text is in the language Amazon serves by default, which is English on the European and Japanese sites.
 
 | Code | Marketplace | Code | Marketplace | Code | Marketplace |
 |---|---|---|---|---|---|
@@ -87,7 +87,7 @@ The United Kingdom is `GB`, not `UK`.
 
 ## Quickstart: JavaScript / TypeScript
 
-Subscribe on [RapidAPI](https://rapidapi.com/terrelllouis056/api/amazon-data-api-search-product-reviews-best-sellers) and copy your key. Needs Node 18+ (or Deno, Bun, a browser, Workers). No runtime dependencies.
+Subscribe on [RapidAPI](https://rapidapi.com/apiwren-apiwren-default/api/amazon-data-api-search-product-reviews-best-sellers) and copy your key. Needs Node 18+ (or Deno, Bun, a browser, Workers). No runtime dependencies.
 
 ```sh
 npm install amazon-data-api
@@ -137,7 +137,7 @@ See the [PA-API migration guide](docs/migrate-from-pa-api.md): field mapping, be
 
 ## FAQ
 
-**Is it free?** The free plan on RapidAPI is 100 requests a month. RapidAPI asks for a card even on free plans. Pro is $15/month for 15,000 requests. Plans are hard limits.
+**Is it free?** The free plan on RapidAPI is 100 requests a month. RapidAPI asks for a card even on free plans. Pro is $15/month for 15,000 requests. The free Basic plan stops at its 100-request monthly quota; paid plans charge per-request overages beyond their included quota. See [current pricing and overage rates](https://apiwren.com/pricing).
 
 **Why is `top_reviews` empty for US?** Amazon shows no review text to logged-out visitors on amazon.com, so `top_reviews` is always `[]` for `US`. The rating, star breakdown, summary and topic tags are still returned. Other marketplaces usually return 5 to 13 reviews. Full review lists need an Amazon login and are not available.
 
@@ -149,7 +149,7 @@ See the [PA-API migration guide](docs/migrate-from-pa-api.md): field mapping, be
 
 ## Support
 
-Questions and bug reports: the Discussions tab on the [RapidAPI listing](https://rapidapi.com/terrelllouis056/api/amazon-data-api-search-product-reviews-best-sellers).
+Questions and bug reports: the Discussions tab on the [RapidAPI listing](https://rapidapi.com/apiwren-apiwren-default/api/amazon-data-api-search-product-reviews-best-sellers).
 
 ## Licence
 
