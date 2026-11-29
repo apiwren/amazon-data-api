@@ -1,7 +1,7 @@
 import type {
   AutocompleteData, BestSellersData, CategoriesData, CategoryProductsData, Country, DealsData, Envelope, ListType,
-  InfluencerPostProductsData, InfluencerPostsData, InfluencerProfile, OfferCondition, LookupData, OffersData, Product, PromoDetails, RawPage, Reviews, SearchData,
-  SellerProductsData, SellerProfile, SellerReviewsData, Sort,
+  InfluencerPostProductsData, InfluencerPostsData, InfluencerProfile, OfferCondition, LookupData, OffersData, Product, ProductBatch, PromoDetails, RawPage, Reviews, SearchData,
+  SearchCategoriesData, SellerProductsData, SellerProfile, SellerReviewsData, Sort,
 } from './types.js';
 export * from './types.js';
 
@@ -27,17 +27,28 @@ export class AmazonData {
   /**
    * `brand`: brand names, comma-separated. `filters`: comma-separated `value`s from a previous response's `refinements`
    * (Prime, 4 stars and up, condition, deal type); they differ by marketplace.
+   * `language`: a locale the marketplace offers, e.g. `es_US`. `delivery_zipcode`: a postal code in the marketplace; the
+   * response then carries `delivery_location`.
    */
-  search(p: { query: string; country?: Country; page?: number; sort?: Sort; min_price?: number; max_price?: number; category?: string; brand?: string; seller_id?: string; filters?: string }) {
+  search(p: { query: string; country?: Country; page?: number; sort?: Sort; min_price?: number; max_price?: number; category?: string; brand?: string; seller_id?: string; filters?: string; language?: string; delivery_zipcode?: string }) {
     return this.get<SearchData>('search', p);
   }
-  productDetails(p: { asin: string; country?: Country }) {
+  /** `include_offers` (RapidAPI only) adds `offers`, billed as a second request. See `search` for `language` and `delivery_zipcode`. */
+  productDetails(p: { asin: string; country?: Country; include_offers?: boolean; language?: string; delivery_zipcode?: string }) {
     return this.get<Product>('product-details', p);
+  }
+  /** Up to 10 ASINs in one call (RapidAPI only), billed per product returned. An ASIN that fails gets its own `{ asin, error }` entry. */
+  async productDetailsBatch(p: { asins: string[]; country?: Country; include_offers?: boolean; language?: string; delivery_zipcode?: string }): Promise<Envelope<ProductBatch>> {
+    const { asins, ...rest } = p;
+    if (!asins?.length || asins.length > 10) throw new TypeError('asins must hold 1 to 10 ASINs');
+    const res = await this.get<ProductBatch | Product>('product-details', { ...rest, asin: asins.join(',') });
+    // One ASIN is answered as a plain product, so wrap it to keep one shape.
+    return 'results' in res.data ? res as Envelope<ProductBatch> : { ...res, data: { results: [res.data] } };
   }
   productReviews(p: { asin: string; country?: Country }) {
     return this.get<Reviews>('product-reviews', p);
   }
-  bestSellers(p: { category: string; type?: ListType; country?: Country; page?: 1 | 2 }) {
+  bestSellers(p: { category: string; type?: ListType; country?: Country; page?: 1 | 2; language?: string }) {
     return this.get<BestSellersData>('best-sellers', p);
   }
   sellerProducts(p: { seller_id: string; country?: Country; page?: number; sort?: Sort }) {
@@ -47,8 +58,8 @@ export class AmazonData {
   productLookup(p: { identifier: string; country?: Country }) {
     return this.get<LookupData>('product-lookup', p);
   }
-  /** `condition`: comma-separated OfferCondition values. */
-  productOffers(p: { asin: string; country?: Country; page?: number; condition?: OfferCondition | string; prime?: boolean }) {
+  /** `condition`: comma-separated OfferCondition values. `limit`: keep only the first n offers. */
+  productOffers(p: { asin: string; country?: Country; page?: number; condition?: OfferCondition | string; prime?: boolean; limit?: number; delivery_zipcode?: string }) {
     return this.get<OffersData>('product-offers', p);
   }
   /** `department` and `brand` take a `value` from the response's `refinements`. */
@@ -86,10 +97,14 @@ export class AmazonData {
   categories(p: { category?: string; country?: Country } = {}) {
     return this.get<CategoriesData>('categories', p);
   }
+  /** The departments of Amazon's search box; pass an `alias` to `search` as `category`. */
+  searchCategories(p: { country?: Country } = {}) {
+    return this.get<SearchCategoriesData>('categories', { ...p, type: 'search' });
+  }
   searchAutocomplete(p: { query: string; country?: Country }) {
     return this.get<AutocompleteData>('search-autocomplete', p);
   }
-  productsByCategory(p: { category: string; country?: Country; page?: number; sort?: Sort; brand?: string; filters?: string }) {
+  productsByCategory(p: { category: string; country?: Country; page?: number; sort?: Sort; brand?: string; filters?: string; language?: string }) {
     return this.get<CategoryProductsData>('products-by-category', p);
   }
 

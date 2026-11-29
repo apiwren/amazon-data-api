@@ -59,7 +59,7 @@ export interface SearchPage {
   refinements: Refinement[];
   sort_options: string[];
 }
-export interface SearchData extends SearchPage { query: string; page: number; has_next_page: boolean; results: SearchResult[] }
+export interface SearchData extends SearchPage { query: string; page: number; has_next_page: boolean; results: SearchResult[]; delivery_location?: string | null }
 
 export interface ComparisonItem { title: string; asin: string | null; rating: number | null; total_ratings: number | null; price: number | null; attributes: Record<string, string> }
 export interface RelatedItem { asin: string; title: string | null; price: number | null }
@@ -129,7 +129,7 @@ export interface Product {
   // promo
   coupon: string | null;
   promotions: string[];
-  deal: { badge: string; ends_in: string | null } | null;
+  deal: { badge: string; ends_in: string | null; ends_at: string | null } | null;
   badges: string[];
   delivery: { text: string | null; date: string | null; price: string | null; fastest_text: string | null; cutoff: string | null; location: string | null } | null;
   payment_options: string[];
@@ -156,7 +156,20 @@ export interface Product {
   bundles: { title: string; price: number | null; savings_percent: number | null }[];
   newer_model: RelatedItem | null;
   brand_snapshot: { positive_percent: number | null; text: string } | null;
+  sponsored_products: RelatedItem[];
+  // reviews
+  review_summary: string | null;
+  review_aspects: { name: string; sentiment: 'positive' | 'negative' | 'mixed' | null; mentions: number | null }[];
+  /** The delivery address Amazon applied; present when `delivery_zipcode` is passed. */
+  delivery_location?: string | null;
+  /** Present when `include_offers` is passed: the first page of offers, or the error that stopped it. */
+  offers?: OffersData | { error: ErrorBody };
 }
+
+export interface ErrorBody { code: string; message: string }
+/** A product, or the error for an ASIN that could not be fetched. */
+export type ProductBatchItem = Product | { asin: string; error: ErrorBody };
+export interface ProductBatch { results: ProductBatchItem[] }
 
 export interface Review {
   review_id: string;
@@ -238,8 +251,11 @@ export interface Offer {
   is_fulfilled_by_amazon: boolean;
   is_prime: boolean | null;
   delivery: string | null;
+  delivery_time: string | null;
+  delivery_price: string | null;
+  seller_url: string | null;
 }
-export interface OffersData { asin: string; page: number; total_offers: number | null; offers: Offer[] }
+export interface OffersData { asin: string; page: number; total_offers: number | null; total_offers_with_featured: number | null; offers: Offer[]; delivery_zipcode?: string }
 
 export interface Deal {
   deal_id: string | null;
@@ -254,6 +270,7 @@ export interface Deal {
   percent_claimed: number | null;
   ends_at: string | null;
   url: string;
+  coupon: { price: number | null; text: string | null; promo_id: string | null } | null;
 }
 export interface DealRefinement { id: 'departments' | 'brands' | string; name: string; options: { name: string; value: string }[] }
 export interface DealsData { page: number; refinements: DealRefinement[]; deals: Deal[] }
@@ -275,6 +292,8 @@ export interface SellerProfile {
 
 export interface Category { name: string; node_id: string | null; path: string; url: string }
 export interface CategoriesData { parent: string | null; categories: Category[] }
+/** `alias` is the value `search` takes as `category`. */
+export interface SearchCategoriesData { search_categories: { name: string; alias: string }[] }
 
 export interface AutocompleteData { query: string; suggestions: string[] }
 
