@@ -1,6 +1,9 @@
-export type Country = 'US'|'CA'|'MX'|'BR'|'GB'|'DE'|'FR'|'IT'|'ES'|'NL'|'SE'|'PL'|'BE'|'TR'|'AE'|'SA'|'EG'|'IN'|'JP'|'SG'|'AU'|'IE'|'ZA';
-export type ListType = 'bestsellers'|'new-releases'|'movers-and-shakers'|'most-wished-for'|'gift-ideas';
-export type Sort = 'relevance'|'price_asc'|'price_desc'|'reviews'|'newest'|'bestsellers';
+export const COUNTRIES = ['US','CA','MX','BR','GB','DE','FR','IT','ES','NL','SE','PL','BE','TR','AE','SA','EG','IN','JP','SG','AU','IE','ZA'] as const;
+export const LIST_TYPES = ['bestsellers','new-releases','movers-and-shakers','most-wished-for','gift-ideas'] as const;
+export const SORTS = ['relevance','price_asc','price_desc','reviews','newest','bestsellers'] as const;
+export type Country = typeof COUNTRIES[number];
+export type ListType = typeof LIST_TYPES[number];
+export type Sort = typeof SORTS[number];
 
 export interface Envelope<T> {
   data: T;

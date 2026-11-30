@@ -1,6 +1,6 @@
 # amazon-data-api
 
-Typed client for the [Amazon Data API](https://rapidapi.com/apiwren-apiwren-default/api/amazon-data-api-search-product-reviews-best-sellers) on RapidAPI: search, product details, ratings, offers, sellers, deals, categories and best sellers for 23 Amazon marketplaces. No runtime dependencies; uses global `fetch` (Node 18+, Deno, Bun, browsers, Workers).
+Typed client for the [Amazon Data API](https://rapidapi.com/apiwren-apiwren-default/api/amazon-data-api-search-product-reviews-best-sellers) on RapidAPI: search, product details, ratings, offers, sellers, deals, categories and best sellers for 23 Amazon marketplaces. One runtime dependency (zod, for the parameter schemas); uses global `fetch` (Node 18+, Deno, Bun, browsers, Workers).
 
 > Earning Amazon Associates commissions? Check your Associates agreement before using any non-Amazon data source.
 
