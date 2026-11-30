@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { AmazonDataError, ENDPOINTS, type AmazonData, type EndpointName } from 'amazon-data-api';
 
@@ -23,6 +24,8 @@ const TOOLS: [name: string, endpoint: EndpointName, description: string][] = [
   ['get_category_products', 'productsByCategory', 'Browse the products in a category, without a search query'],
 ];
 
+const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
+
 async function run(fn: () => Promise<{ data: unknown }>) {
   try {
     return { content: [{ type: 'text' as const, text: JSON.stringify((await fn()).data) }] };
@@ -33,7 +36,7 @@ async function run(fn: () => Promise<{ data: unknown }>) {
 }
 
 export function createServer(client: AmazonData): McpServer {
-  const server = new McpServer({ name: 'amazon-data-api-mcp', version: '0.7.0' });
+  const server = new McpServer({ name: 'amazon-data-api-mcp', version });
   for (const [name, endpoint, description] of TOOLS) {
     // The schema validated p against this endpoint's own input shape.
     const call = client[endpoint] as (p: unknown) => Promise<{ data: unknown }>;

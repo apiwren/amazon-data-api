@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { AmazonData } from 'amazon-data-api';
@@ -71,6 +72,10 @@ describe('mcp server', () => {
     const r: any = await (await connect(f)).callTool({ name: 'get_product', arguments: { asin: 'B088NRLMPV' } });
     expect(r.isError).toBe(true);
     expect(r.content[0].text).toBe('not_found (404): gone');
+  });
+  it('reports the package.json version', async () => {
+    const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    expect((await connect()).getServerVersion()?.version).toBe(version);
   });
   it('rejects invalid input', async () => {
     const f = ok();
