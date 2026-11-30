@@ -89,7 +89,7 @@ The United Kingdom is `GB`, not `UK`.
 
 ## Quickstart: JavaScript / TypeScript
 
-Subscribe on [RapidAPI](https://rapidapi.com/apiwren-apiwren-default/api/amazon-data-api-search-product-reviews-best-sellers) and copy your key. Needs Node 18+ (or Deno, Bun, a browser, Workers). No runtime dependencies.
+Subscribe on [RapidAPI](https://rapidapi.com/apiwren-apiwren-default/api/amazon-data-api-search-product-reviews-best-sellers) and copy your key. Needs Node 18+ (or Deno, Bun, a browser, Workers). One runtime dependency: zod.
 
 ```sh
 npm install amazon-data-api

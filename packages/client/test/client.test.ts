@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, it, test, vi } from 'vitest';
-import { AmazonData, AmazonDataError } from '../src/index.js';
+import { AmazonData, AmazonDataError, ENDPOINTS } from '../src/index.js';
 import type { OffersData, Product, SearchResult } from '../src/types.js';
 
 const HOST = 'amazon-data-api-search-product-reviews-best-sellers.p.rapidapi.com';
@@ -96,6 +96,10 @@ describe('AmazonData', () => {
     const f = reply(200, '{}');
     await (new AmazonData({ apiKey: 'k', fetch: f as any }) as any)[method](params);
     expect((f.mock.calls[0] as any)[0]).toBe(`https://${HOST}/${path}`);
+  });
+
+  it('has a method for every endpoint (the MCP server calls them by key)', () => {
+    for (const name of Object.keys(ENDPOINTS)) expect(typeof (AmazonData.prototype as any)[name]).toBe('function');
   });
 
   it('requires apiKey', () => {
