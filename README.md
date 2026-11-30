@@ -1,5 +1,7 @@
 # Amazon Data API: client and MCP server
 
+[![apiwren/amazon-data-api MCP server](https://glama.ai/mcp/servers/apiwren/amazon-data-api/badges/score.svg)](https://glama.ai/mcp/servers/apiwren/amazon-data-api)
+
 Amazon product data for 23 marketplaces, without the PA-API 5 shutdown and without the Creators API's 10-sales rule: search, product details, ratings, seller offers, sellers, deals, categories and best sellers as JSON.
 
 > Earning Amazon Associates commissions? Check your Associates agreement before using any non-Amazon data source.
