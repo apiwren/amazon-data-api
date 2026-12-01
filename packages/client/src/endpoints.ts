@@ -23,7 +23,7 @@ export const ENDPOINTS = {
     country, page, sort,
     min_price: z.number().min(0).optional().describe("In the marketplace's currency."),
     max_price: z.number().min(0).optional(),
-    category: z.string().optional().describe('Amazon search category alias (e.g. `electronics`), or 1 to 5 numeric browse node IDs, comma-separated (e.g. `172541` or `172541,281407`).'),
+    category: z.string().optional().describe('Amazon search category alias (e.g. `electronics`), or one numeric browse node ID (e.g. `172541`). Only one category per call.'),
     brand,
     seller_id: z.string().regex(/^[A-Za-z0-9]{10,16}(,[A-Za-z0-9]{10,16}){0,4}$/).optional().describe("Only products sold by these third-party sellers: 1 to 5 seller IDs, comma-separated (the seller ID from a seller's storefront or `/product-offers`)."),
     is_prime: z.boolean().optional().describe('Only products Amazon marks for fast free delivery: the Prime filter, or "Free Shipping by Amazon" where logged-out pages show no Prime filter. Returns 400 when this search has neither.'),

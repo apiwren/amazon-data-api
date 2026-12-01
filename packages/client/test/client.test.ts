@@ -53,8 +53,8 @@ describe('AmazonData', () => {
 
   it('search sends the named filters', async () => {
     const f = reply(200, '{}');
-    await new AmazonData({ apiKey: 'k', fetch: f as any }).search({ query: 'phone', is_prime: true, four_stars_and_up: true, product_condition: 'new', seller_id: 'A294P4X9EWVXLJ,ATVPDKIKX0DER', category: '172282,541966' });
-    expect((f.mock.calls[0] as any)[0]).toBe(`https://${HOST}/search?query=phone&is_prime=true&four_stars_and_up=true&product_condition=new&seller_id=A294P4X9EWVXLJ%2CATVPDKIKX0DER&category=172282%2C541966`);
+    await new AmazonData({ apiKey: 'k', fetch: f as any }).search({ query: 'phone', is_prime: true, four_stars_and_up: true, product_condition: 'new', seller_id: 'A294P4X9EWVXLJ,ATVPDKIKX0DER', category: '172282' });
+    expect((f.mock.calls[0] as any)[0]).toBe(`https://${HOST}/search?query=phone&is_prime=true&four_stars_and_up=true&product_condition=new&seller_id=A294P4X9EWVXLJ%2CATVPDKIKX0DER&category=172282`);
   });
 
   it('maps API errors', async () => {
