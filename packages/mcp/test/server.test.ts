@@ -57,6 +57,7 @@ describe('mcp server', () => {
     ['get_promotion', { promo_id: 'A2BCF666XZ7UFF', country: 'CA' }, 'promo-code-details?promo_id=A2BCF666XZ7UFF&country=CA'],
     ['get_deals', { department: '15690151', min_discount: 40, prime_exclusive: true }, 'deals?department=15690151&min_discount=40&prime_exclusive=true'],
     ['search_products', { query: 'usb c cable', brand: 'Anker', filters: 'p_72:1248879011' }, 'search?query=usb+c+cable&brand=Anker&filters=p_72%3A1248879011'],
+    ['search_products', { query: 'phone', is_prime: true, four_stars_and_up: true, product_condition: 'new', seller_id: 'A294P4X9EWVXLJ,ATVPDKIKX0DER', category: '172282' }, 'search?query=phone&is_prime=true&four_stars_and_up=true&product_condition=new&seller_id=A294P4X9EWVXLJ%2CATVPDKIKX0DER&category=172282'],
     ['search_autocomplete', { query: 'usb' }, 'search-autocomplete?query=usb'],
     ['get_category_products', { category: 'toys', sort: 'reviews' }, 'products-by-category?category=toys&sort=reviews'],
   ])('%s requests the right endpoint and returns data', async (tool, args, path) => {
@@ -80,6 +81,15 @@ describe('mcp server', () => {
   it('rejects invalid input', async () => {
     const f = ok();
     const r: any = await (await connect(f)).callTool({ name: 'get_best_sellers', arguments: { category: 'electronics', page: 3 } }).catch(e => ({ isError: true, e }));
+    expect(r.isError).toBe(true);
+    expect(f).not.toHaveBeenCalled();
+  });
+  it.each([
+    { product_condition: 'refurbished' },
+    { seller_id: 'A294P4X9EWVXLJ,A294P4X9EWVXL1,A294P4X9EWVXL2,A294P4X9EWVXL3,A294P4X9EWVXL4,A294P4X9EWVXL5' },
+  ])('search_products rejects %o', async (bad) => {
+    const f = ok();
+    const r: any = await (await connect(f)).callTool({ name: 'search_products', arguments: { query: 'phone', ...bad } }).catch(e => ({ isError: true, e }));
     expect(r.isError).toBe(true);
     expect(f).not.toHaveBeenCalled();
   });

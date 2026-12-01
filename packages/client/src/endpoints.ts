@@ -6,7 +6,7 @@ const sort = z.enum(SORTS).optional();
 const page = z.number().int().min(1).max(20).optional();
 const sellerId = z.string().regex(/^[A-Za-z0-9]{10,16}$/).describe('Amazon seller ID, e.g. A2L77EE7U53NWQ (the seller= value in seller links).');
 const brand = z.string().max(320).optional().describe('Only these brands, by name, comma-separated (e.g. Anker,Belkin).');
-const filters = z.string().max(1100).optional().describe('Comma-separated values from a previous response\'s refinements (Prime, 4 stars and up, condition, deal type). They differ by marketplace.');
+const filters = z.string().max(1100).optional().describe('Any other Amazon filter: up to 10 comma-separated values from a previous response\'s refinements (e.g. deal type, a brand ID like p_123:3271). Values differ by marketplace.');
 const asin = z.string().regex(/^[A-Za-z0-9]{10}$/).describe('10-character Amazon product ID (ASIN).');
 const language = z.string().regex(/^[a-z]{2}_[A-Z]{2}$/).optional().describe('Page language the marketplace offers, e.g. es_US or en_GB on DE. Default: the marketplace language.');
 const deliveryZipcode = z.string().min(3).max(12).optional().describe('Postal code in the marketplace to price and date delivery for, e.g. 99501.');
@@ -23,10 +23,13 @@ export const ENDPOINTS = {
     country, page, sort,
     min_price: z.number().min(0).optional().describe("In the marketplace's currency."),
     max_price: z.number().min(0).optional(),
-    category: z.string().optional().describe('Amazon search category alias (e.g. electronics) or numeric browse node ID (e.g. 172541).'),
+    category: z.string().optional().describe('Amazon search category alias (e.g. `electronics`), or one numeric browse node ID (e.g. `172541`). Only one category per call.'),
     brand,
-    seller_id: sellerId.optional().describe('Only products sold by this third-party seller.'),
-    filters, language,
+    seller_id: z.string().regex(/^[A-Za-z0-9]{10,16}(,[A-Za-z0-9]{10,16}){0,4}$/).optional().describe("Only products sold by these third-party sellers: 1 to 5 seller IDs, comma-separated (the seller ID from a seller's storefront or `/product-offers`)."),
+    is_prime: z.boolean().optional().describe('Only products Amazon marks for fast free delivery: the Prime filter, or "Free Shipping by Amazon" where logged-out pages show no Prime filter. Returns 400 when this search has neither.'),
+    four_stars_and_up: z.boolean().optional().describe('Only products rated 4 stars and up. Returns 400 when this search has no 4 Stars & Up filter.'),
+    product_condition: z.enum(['all', 'new', 'used', 'renewed', 'collectible']).optional().describe('Only products in this condition. `all` applies no condition filter. Returns 400 when this search has no filter for the chosen condition.'),
+    filters: filters.describe('Any other Amazon filter: up to 10 comma-separated values from a previous response\'s refinements (e.g. deal type, a brand ID like p_123:3271). For Prime, 4 stars and up and condition use is_prime, four_stars_and_up and product_condition. Values differ by marketplace.'), language,
     delivery_zipcode: deliveryZipcode,
   } },
   productDetails: { path: 'product-details', input: {
