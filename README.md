@@ -47,7 +47,7 @@ The full response also has `description`, a `product_details` table and `deal` (
 
 | Endpoint | Client method | MCP tool | Returns |
 |---|---|---|---|
-| `GET /search` | `search` | `search_products` | keyword search with page, sort, price range, category, language and delivery ZIP code; each result has `is_prime` and `savings_percent` |
+| `GET /search` | `search` | `search_products` | keyword search with page, sort, price range, category (alias or up to 5 node IDs), up to 5 seller IDs, `is_prime`, `four_stars_and_up`, `product_condition`, language and delivery ZIP code; each result has `is_prime` and `savings_percent` |
 | `GET /product-details` | `productDetails` | `get_product` | one product by ASIN: title, price, images, rating, availability, details table, Best Sellers Rank, deal with its end time, review summary, Prime-only price flag; optional offers, language and delivery ZIP code |
 | `GET /product-details` (several ASINs) | `productDetailsBatch` | (none) | up to 10 products in one call, billed per product |
 | `GET /product-reviews` | `productReviews` | `get_reviews` | rating, star breakdown, Amazon's "Customers say" summary, topic tags |
